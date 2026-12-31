@@ -64,7 +64,6 @@ def analyse(files, routes, pairs):
         if chain[0] in proxy:
             scored_chain_last[chain[0]] = last
     # 2. ride times between stops, same vehicle linked by accepted cross-stop edges
-    directions = {(s, d): (s, d) for s, d, _ in PATTERNS}
     ride = {}
     for edge in result["accepted"]:
         if edge["kind"] != "cross_stop":
@@ -155,7 +154,7 @@ def main():
         summary[label] = dict(files=res["hashes"], counts=res["counts"], entries=res["entries"],
                               by_lead=table, ride_pairs=len(res["ride_rows"]))
         lines += [f"## {label}", "",
-                  f"Files (sha256): " + "; ".join(f"`{n}` {h[:12]}" for n, h in res["hashes"].items()), "",
+                  "Files (sha256): " + "; ".join(f"`{n}` {h[:12]}" for n, h in res["hashes"].items()), "",
                   f"Chains: {res['counts'].get('chains', 0)} inferred; scored {res['counts'].get('scored_chains', 0)}; "
                   f"censored (last forecast not near) {res['counts'].get('censored_last_forecast_not_near', 0)}; "
                   f"too short {res['counts'].get('too_short', 0)}.", "",
@@ -200,7 +199,8 @@ def main():
                       "| --- | --- | ---: | ---: | --- | ---: | ---: |"]
             summary[label]["predicted_ride"] = []
             for r in sorted(res["predicted_rows"], key=lambda r: (r["service"], r["up"], r["down"])):
-                v = sorted(r["values"]); med = statistics.median(v)
+                v = sorted(r["values"])
+                med = statistics.median(v)
                 q = statistics.quantiles(v, n=4) if len(v) >= 4 else [v[0], med, v[-1]]
                 lines.append(f"| {r['service']} | {r['up']} -> {r['down']} | {len(v)} | {med:.1f} | {q[0]:.1f}-{q[2]:.1f} | "
                              f"{r['model']:.1f} | {r['model'] - med:+.1f} |")

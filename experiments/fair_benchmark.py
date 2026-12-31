@@ -9,7 +9,6 @@ import json
 import math
 from pathlib import Path
 import sys
-import sys
 
 import numpy as np
 
@@ -91,11 +90,6 @@ def run_case(name, *, samples=10000, training_samples=2000, training_seed=7001,
         "departure_minutes": 0, "samples": samples, "training_samples": training_samples,
         "training_seed": training_seed, "test_seed": test_seed,
         "value_seed": 29, "value_samples": 64,
-        "runtime": {"python": sys.version.split()[0], "numpy": np.__version__},
-        "source_sha256": {str(path.relative_to(Path(__file__).resolve().parents[1])).replace("\\", "/"):
-                          hashlib.sha256(path.read_bytes()).hexdigest() for path in
-                          [Path(__file__).resolve(), *[Path(__file__).resolve().parents[1] / "src/sg_transit" / filename
-                           for filename in ("benchmark.py", "adaptive.py", "models.py", "routing.py", "simulation.py")]]},
         "runtime": {"python": sys.version.split()[0], "numpy": np.__version__},
         "source_sha256": {str(path.relative_to(Path(__file__).resolve().parents[1])).replace("\\", "/"):
                           hashlib.sha256(path.read_bytes()).hexdigest() for path in

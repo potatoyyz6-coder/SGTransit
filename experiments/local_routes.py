@@ -268,7 +268,9 @@ def write_report(results, manifest, full, output):
     (out / "report.md").write_text("\n".join(lines)+"\n", encoding="utf-8")
     if table:
         with (out / "summary.csv").open("w", newline="", encoding="utf-8") as stream:
-            writer = csv.DictWriter(stream, fieldnames=list(table[0])); writer.writeheader(); writer.writerows(table)
+            writer = csv.DictWriter(stream, fieldnames=list(table[0]))
+            writer.writeheader()
+            writer.writerows(table)
 
 
 def main():

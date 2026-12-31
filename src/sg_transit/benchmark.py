@@ -12,8 +12,7 @@ import math
 import numpy as np
 
 from .adaptive import JourneyState, SharedSuffixPolicy
-from .models import Route, TransitNetwork
-from .routing import RoutingParameters, SearchBudgetExceeded, route_key
+from .routing import SearchBudgetExceeded, route_key
 from .simulation import next_departure
 
 

@@ -12,13 +12,32 @@ requires-python = ">=3.10"
 dependencies = ["networkx>=3.2,<4", "numpy>=1.26,<3", "matplotlib>=3.8,<4"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8.0"]
+dev = ["pytest>=8.0", "ruff>=0.5"]
 companion = ["pywebpush>=2,<3"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src", ".", "apps/SGTransit-Agent"]
 testpaths = ["tests", "apps/SGTransit-Agent/tests"]
 
+[tool.ruff]
+extend-exclude = ["build", "tmp", "output", "sg_transit_reliability.egg-info"]
+line-length = 120
+
+[tool.ruff.lint]
+# Default pycodestyle-error + pyflakes set (E4, E7, E9, F). Only bug-class rules gate CI.
+select = ["E4", "E7", "E9", "F"]
+ignore = [
+    "E741",  # ambiguous names such as `l`/`O` in numeric code: 33 style-only hits, no bug risk
+    "E731",  # lambda assignment: 27 style-only hits in report builders
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Deliberate re-export shims that keep the public backend/Agent contract importable.
+"src/sg_transit/api.py" = ["F401"]
+"src/sg_transit/companion_api.py" = ["F401"]
+"__init__.py" = ["F401"]
+# Agent application is owned by a separate chat (AGENTS.md); lint it but do not auto-edit its imports.
+"apps/SGTransit-Agent/**" = ["F401"]
 [tool.setuptools]
 packages = ["sg_transit", "experiments", "data", "data.real", "agent", "transit_companion"]
 include-package-data = false

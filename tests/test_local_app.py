@@ -1,6 +1,4 @@
-from dataclasses import asdict
 from datetime import datetime, timedelta
-import hashlib
 import http.client
 import json
 import socket
@@ -11,7 +9,6 @@ import pytest
 
 from experiments.local_app import ASSETS, NETWORK_IMAGE, WEB, make_server
 from experiments.local_planner import LocalPlanner, UserError, case_data
-from sg_transit.lta import BusArrival
 from sg_transit.snapshot_reference import SGT
 
 

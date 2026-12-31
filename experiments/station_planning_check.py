@@ -12,7 +12,7 @@ import time
 import tracemalloc
 
 from experiments.blk18_cde_case import ROOT
-from experiments.local_planner import LocalPlanner, network_data
+from experiments.local_planner import LocalPlanner
 from experiments.station_networks import imported_bundle
 from sg_transit.models import validate_route
 

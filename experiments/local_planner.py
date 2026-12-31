@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from collections import Counter, OrderedDict
 from copy import copy
-from dataclasses import asdict, replace
+from dataclasses import asdict
 from datetime import datetime, timedelta
 from functools import lru_cache
 import hashlib
@@ -21,7 +21,7 @@ from sg_transit.lta import DATAMALL_API_KEY_ENV, provider_from_environment
 from sg_transit.corridors import CorridorParameters, DestinationIndex, discover_candidates
 from sg_transit.models import Leg, Route, Stop, TransitNetwork, TransitService
 from sg_transit.reference import shortlist, window_status
-from sg_transit.routing import SearchBudgetExceeded, enumerate_routes, route_key
+from sg_transit.routing import enumerate_routes, route_key
 from sg_transit.snapshot_reference import SGT, FrozenForecasts, pattern_bindings, snapshot_estimate
 
 CASES = {
