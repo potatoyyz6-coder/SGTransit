@@ -2,7 +2,32 @@
 
 ## Unreleased
 
-Source development changes, not a new versioned GitHub release:
+Source development changes, not a new versioned GitHub release. Dates follow `git log`
+and the dated verification documents; nothing below has a new tag or release.
+
+### 2026-12-31 (branch `kiro-sprint-20261231`)
+
+- Recorded-ETA calibration check: `python -m experiments.eta_calibration` compares forecasts
+  with a near-arrival proxy, and the model's 20 km/h ride times and 15 min headway with the
+  local LTA ETA recordings. Local data only (not in Git); summary in
+  [results/eta_calibration_20261231](results/eta_calibration_20261231/report.md). A proxy, not
+  observed arrivals: no catch or long-wait probability follows from it.
+- Ruff lint configuration (`pyproject.toml`) and a lint step in CI. Removed unused imports
+  and a duplicated dictionary literal in `experiments/fair_benchmark.py` (output unchanged).
+  `ruff format` is not applied (it would rewrite most files).
+- Boundary tests for loops, reverse direction, unreachable pairs and extreme headways
+  (`tests/test_edge_cases.py`) and unit tests for the calibration statistics.
+- README top section (summary, key numbers, how to run, evidence levels), documentation index
+  with naming and per-document status ([docs/README.md](docs/README.md)),
+  [interview notes](docs/INTERVIEW_NOTES.md). Stale test counts in the resume document are
+  scoped to v0.1.0; path notes added to two Agent-application verification records.
+- 2026-12-10 scheduled ETA run (`experiments/daily_eta.py`) stopped after 4 successful
+  responses when LTA returned an error; no usable data from that day.
+
+### 2026-10-27 to 2026-11-03 (committed together on 2026-12-31 as `8d129f4`)
+
+These changes were developed locally under the dated documents linked in each bullet and
+were first committed in the 2026-12-31 snapshot; commit dates therefore do not match work dates.
 
 - Separate algorithm and Agent edit ownership within one repository and environment.
   Backend owns versioned `sg_transit.api` v1 tool schemas, CSV access and route evidence;

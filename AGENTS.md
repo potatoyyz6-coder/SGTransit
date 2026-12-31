@@ -1,6 +1,6 @@
 # Agent Boundaries
 
-These rules apply to agents and contributors working on SG-Transit-Reliability.
+These rules apply to agents and contributors working on SGTransit (distribution name `sg-transit-reliability`; formerly titled SG-Transit-Reliability).
 
 ## Algorithm / application ownership (2026-11-01)
 

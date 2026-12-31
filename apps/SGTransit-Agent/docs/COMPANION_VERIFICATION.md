@@ -6,6 +6,8 @@
 本页保留早期 423 项回归的历史记录。后续自然语言宿主的验证见
 [Agent 对话验收](../agent/ACCEPTANCE.md)；两个阶段的测试数量不能相加。
 
+路径说明（2026-12-31）：`tests/test_agent_tools.py` 已在项目划分时改名为仓库根目录的 `tests/test_gateway.py`（见 [项目划分](../../../docs/PROJECT_SPLIT.md)）；其余 `tests/…` 相对 `apps/SGTransit-Agent/`。
+
 ## 本轮优先交付
 
 用户要求先起草模型无关的 agent 文件、工具描述、调用方法和数据读取 skills。

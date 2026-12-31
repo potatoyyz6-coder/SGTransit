@@ -1,6 +1,40 @@
-# SG-Transit-Reliability
+# SGTransit
 
-**TL;DR：一个公交路线研究原型，不只列出路线，还展示共同路段、备选服务，以及继续坐和换车的区别。**
+> 仓库 `SGTransit`，发行名 `sg-transit-reliability`，Python 包 `sg_transit`，应用目录 `apps/SGTransit-Agent`。
+> 旧标题 “SG-Transit-Reliability” 指同一项目。命名说明见[文档索引](docs/README.md#命名)。
+
+**TL;DR：一个新加坡公交路线研究原型。它不只列出路线，还展示共同路段、备选服务，以及“继续坐”和“下车换车”的区别。**
+本地离线运行，不提供实时导航，也不以战胜 Google Maps / Citymapper 为目标。
+
+| 项目 | 内容 |
+| --- | --- |
+| 定位 | 路线解释 + 可复现实验。输入公交站号，输出可比较的走法及证据等级 |
+| 路网规模 | 5,205 站、795 个服务方向、26,799 个停站事件（历史 LTA 静态数据，已核对） |
+| 局部案例 | Blk 18 → CDE：7,212 条拓扑候选（仅该局部网络与约束下的结果） |
+| 测试 | 514 项离线测试（2026-12-31 本机 Python 3.14 全部通过）；CI 另跑 Python 3.10 / 3.12 |
+| 真实数据校准 | 2 天本地 ETA 记录：5–10 分钟前的预测与近到站代理值平均相差 59 秒；见[校准报告](results/eta_calibration_20261231/report.md) |
+
+**怎么跑**（Python 3.10+，从仓库根目录）：
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python -m pip install -e ".[dev]"
+.\.venv\Scripts\python -m experiments.city_demo --origin 16189 --destination 42171 --departure 2026-10-31T10:00:00+08:00
+.\.venv\Scripts\python -m pytest -q -p no:cacheprovider
+```
+
+**证据等级**（每个数字都属于其中一级，不可混用）：
+
+| 级别 | 含义 | 例子 |
+| --- | --- | --- |
+| E1 来源数据 | 带哈希的历史 LTA 站点与站序 | 5,205 站、795 个服务方向 |
+| E2 模型假设 | 固定车速 20 km/h、统一 15 分钟班距等 | 乘车时间、等待、10,000 次模拟 |
+| E3 记录的预测 | 保存下来的 LTA ETA 预测，不是实际到站 | 2026-10-04、10-07 两天记录 |
+| E4 实测结果 | 真实乘车、上下车记录 | **没有**。校准只用近到站预测做代理 |
+
+细节：[校准报告](results/eta_calibration_20261231/report.md) · [面试说明](docs/INTERVIEW_NOTES.md) · [实验指南](docs/EXPERIMENT_GUIDE.md) · [文档索引](docs/README.md)
+
+---
 
 本地离线可用，支持声明路网内的自选公交站与附近候选站。
 新增[全岛历史公交站搜索](docs/CITY_STATION_PLANNING.md)：5,205 站、795 个线路方向，
