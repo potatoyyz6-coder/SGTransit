@@ -24,7 +24,7 @@ src/sg_transit  核心算法（约 4,700 行）
       │
 experiments     命令行与案例（约 7,000 行）：city_demo、local_app（本机界面）、各实验
 apps/SGTransit-Agent  聊天与个人行程应用（调用 api，不被后端导入）
-tests           534 项离线测试（根目录）+ 应用测试
+tests           537 项离线测试（根目录）+ 应用测试
 ```
 
 边界：后端不得导入 Agent；Agent 只经 `sg_transit.api` v1。`src` 里个别模块导入了 `experiments`（见 §6 局限）。
@@ -137,7 +137,7 @@ Google 结果只作为最小的手工字段参考；项目规则（AGENTS.md）�
 ## 9. 复现命令
 
 ```powershell
-python -m pytest -q -p no:cacheprovider          # 534 项，约 3 分钟
+python -m pytest -q -p no:cacheprovider          # 537 项，约 3 分钟
 python -m ruff check .                            # 无报错
 python -m experiments.city_demo --origin 16189 --destination 42171 --departure 2026-10-31T10:00:00+08:00
 python -m experiments.eta_calibration             # 需要本地 data/recorded（不在 Git 中）
