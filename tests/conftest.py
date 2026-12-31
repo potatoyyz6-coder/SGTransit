@@ -7,7 +7,10 @@ import pytest
 
 @pytest.fixture(autouse=True)
 def no_external_network_or_real_keys(monkeypatch):
-    for name in ("LTA_DATAMALL_API_KEY", "LTA_ACCOUNT_KEY"):
+    # Explicitly disable Windows registry fallback for the model API in tests.
+    monkeypatch.setenv('DEEPSEEK_API_KEY', '')
+    for name in ("LTA_DATAMALL_API_KEY", "LTA_ACCOUNT_KEY", "SGTRANSIT_COMPANION_PASSWORD",
+                 "SGTRANSIT_VAPID_PRIVATE_KEY", "SGTRANSIT_VAPID_PUBLIC_KEY", "SGTRANSIT_VAPID_SUBJECT"):
         monkeypatch.delenv(name, raising=False)
     original_connect = socket.socket.connect
     original_connect_ex = socket.socket.connect_ex

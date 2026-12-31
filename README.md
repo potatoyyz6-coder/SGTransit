@@ -1,14 +1,61 @@
-# SG-Transit-Reliability
+# SGTransit
 
-**TL;DR：一个公交路线研究原型，不只列出路线，还展示共同路段、备选服务，以及继续坐和换车的区别。**
+> 仓库 `SGTransit`，发行名 `sg-transit-reliability`，Python 包 `sg_transit`，应用目录 `apps/SGTransit-Agent`。
+> 旧标题 “SG-Transit-Reliability” 指同一项目。命名说明见[文档索引](docs/README.md#命名)。
+
+**TL;DR：一个新加坡公交路线研究原型。它不只列出路线，还展示共同路段、备选服务，以及“继续坐”和“下车换车”的区别。**
+本地离线运行，不提供实时导航，也不以战胜 Google Maps / Citymapper 为目标。
+
+| 项目 | 内容 |
+| --- | --- |
+| 定位 | 路线解释 + 可复现实验。输入公交站号，输出可比较的走法及证据等级 |
+| 路网规模 | 5,205 站、795 个服务方向、26,799 个停站事件（历史 LTA 静态数据，已核对） |
+| 局部案例 | Blk 18 → CDE：7,212 条拓扑候选（仅该局部网络与约束下的结果） |
+| 测试 | 537 项离线测试（2026-12-31 本机 Python 3.14 全部通过）；CI 另跑 Python 3.10 / 3.12 |
+| 真实数据校准 | 2 天本地 ETA 记录：5–10 分钟前的预测与近到站代理值平均相差 59 秒；见[校准报告](results/eta_calibration_20261231/report.md) |
+
+**怎么跑**（Python 3.10+，从仓库根目录）：
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python -m pip install -e ".[dev]"
+.\.venv\Scripts\python -m experiments.city_demo --origin 16189 --destination 42171 --departure 2026-10-31T10:00:00+08:00
+.\.venv\Scripts\python -m pytest -q -p no:cacheprovider
+```
+
+**证据等级**（每个数字都属于其中一级，不可混用）：
+
+| 级别 | 含义 | 例子 |
+| --- | --- | --- |
+| E1 来源数据 | 带哈希的历史 LTA 站点与站序 | 5,205 站、795 个服务方向 |
+| E2 模型假设 | 固定车速 20 km/h、统一 15 分钟班距等 | 乘车时间、等待、10,000 次模拟 |
+| E3 记录的预测 | 保存下来的 LTA ETA 预测，不是实际到站 | 2026-10-04、10-07 两天记录 |
+| E4 实测结果 | 真实乘车、上下车记录 | **没有**。校准只用近到站预测做代理 |
+
+细节：[校准报告](results/eta_calibration_20261231/report.md) · [面试说明](docs/INTERVIEW_NOTES.md) · [实验指南](docs/EXPERIMENT_GUIDE.md) · [文档索引](docs/README.md)
+
+---
 
 本地离线可用，支持声明路网内的自选公交站与附近候选站。
-重点是路线解释和可复现实验，不是全岛导航，也不以战胜 Google Maps / Citymapper 为验收条件。
+新增[全岛历史公交站搜索](docs/CITY_STATION_PLANNING.md)：5,205 站、795 个线路方向，
+保留重复停站并阻断来源缺号连接。重点是路线解释和可复现实验，不提供地址到地址的实时全岛导航，
+也不以战胜 Google Maps / Citymapper 为验收条件。
 
 - **2 个原始案例**，另有 97 路双向导入路网用于自选站点验证。
 - **7,212 条拓扑候选**：Blk 18 → CDE 指定局部网络与约束下的结果，不代表每次查询数量。
 - **10,000 次模拟 / 策略**：合成实验采用独立选优、评估种子；不是实地乘车次数。
 - 组合图只整理原始候选，不增加可执行路线，不改变路线时间或换乘数。
+
+**先看一个完整例子：**[全岛公交站规划五分钟展示](docs/CITY_SHOWCASE.md)，
+包含 Pei Hwa 站“继续坐 61 / 下车换车”的原路线依据，以及跨区域、深夜、同站案例。
+新增无密钥命令行入口（安装后在仓库根目录运行）：
+
+```powershell
+python -m experiments.city_demo --origin 16189 --destination 42171 --departure 2026-10-31T10:00:00+08:00
+```
+
+打开生成的 `results/city_demo/report.md` 查看换乘站和时间分项；可替换两端公交站号。
+这里的时间是固定历史模型参考，不含未知步行接驳，也不请求实时班次。
 
 ## 快速开始
 
@@ -33,6 +80,14 @@ macOS / Linux 使用 `.venv/bin/python` 对应路径。
 参考 2026-10-23 10:00，可查看固定离线示例。日期不是实时班次查询。
 
 ## 共同路段与备选
+
+算法与对话应用已按目录分工，见[两个聊天的交接与调用边界](docs/PROJECT_SPLIT.md)。
+本仓库维护路网、搜索、估时、模拟、未来公交决策强化学习及 `sg_transit.api` v1 工具接口。
+聊天、DeepSeek、提示词/skills、PWA 和通知原型在 `apps/SGTransit-Agent`，
+与算法共享一个 Git 仓库、安装环境和完整测试，可以一起演进。
+安装后仍可在根目录运行 `python -m agent.web`；个人行程原型改为 `python -m transit_companion.web`。
+后端可以单独运行 `python -m sg_transit.gateway --catalog`，不需要 Agent 或模型密钥。
+当前 `0.2.0.dev0` 是本地开发版本，不是新的 GitHub Release 或 PyPI 发布。
 
 ![项目自身的离线组合视图](docs/images/route-combinations.png)
 

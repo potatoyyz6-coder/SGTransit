@@ -12,6 +12,8 @@ from pathlib import Path
 
 from .lta import LTABusArrivalProvider, provider_from_environment
 
+MAX_CONSECUTIVE_ERRORS = 5
+
 
 def utc_now():
     return datetime.now(timezone.utc)
@@ -61,6 +63,7 @@ def collect_pilot(
             "processing": "Existing parser; slot is response rank, not vehicle identity",
         })
         previous_requests = {}
+        consecutive_errors = 0
         reason = "deadline"
         try:
             while now() < until and summary["requests"] < max_requests:
@@ -95,8 +98,13 @@ def collect_pilot(
                         record.update(status="error", error_type=type(exc).__name__,
                                       received_at=now().isoformat())
                         emit(record)
-                        reason = "api_error"
-                        break
+                        # Skip this stop once; stop only after repeated failures.
+                        consecutive_errors += 1
+                        if consecutive_errors >= MAX_CONSECUTIVE_ERRORS:
+                            reason = "api_error"
+                            break
+                        continue
+                    consecutive_errors = 0
                     record.update(status="ok", received_at=now().isoformat(),
                                   arrivals=[asdict(item) for item in arrivals])
                     emit(record)

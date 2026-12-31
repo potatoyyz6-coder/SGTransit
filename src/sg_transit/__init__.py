@@ -1,4 +1,4 @@
-"""SG-Transit-Reliability: reproducible transit routing experiments."""
+"""SGTransit (distribution sg-transit-reliability): reproducible transit routing experiments."""
 
 from .models import Route, TransitNetwork, TransitService
 from .routing import RoutingParameters, route_shortest_time, route_min_transfers, route_reliable

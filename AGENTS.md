@@ -1,6 +1,20 @@
 # Agent Boundaries
 
-These rules apply to agents and contributors working on SG-Transit-Reliability.
+These rules apply to agents and contributors working on SGTransit (distribution name `sg-transit-reliability`; formerly titled SG-Transit-Reliability).
+
+## Algorithm / application ownership (2026-11-01)
+
+- Read `docs/PROJECT_SPLIT.md` before cross-project changes. This repository owns
+  algorithms, data, simulation, ETA error models, reinforcement-learning transit
+  decision policies/training/evaluation, reproducible demos and backend contracts.
+- The `apps/SGTransit-Agent` application directory owns conversation, providers,
+  prompts/skills, web UI, personal journey/PWA and notification orchestration.
+  It shares this Git repository, installation and CI. Do not modify it from algorithm
+  work unless the user explicitly requests coordinated interface migration.
+- Dependencies flow from Agent to `sg_transit.api` v1 or the documented legacy
+  `sg_transit.companion_api` v1 bridge. Backend code must not import Agent.
+- The requested reinforcement learning is for transit decisions under uncertain
+  arrivals, not LLM fine-tuning. It is not implemented by the repository split.
 
 ## Project scope
 

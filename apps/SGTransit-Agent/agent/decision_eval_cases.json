@@ -1,0 +1,7 @@
+[
+  {"id":"decision_default_home","category":"decision_views","messages":["2026年11月2日十点，从Information Technology（16189）到Signature Pk Condo（42171），只用home参考网络，怎么坐？"],"expect":{"kind":"routes","presentation":"decisions","decision_frontier":"Blk 109","min_witnesses":1,"origin":"16189","destination":"42171"}},
+  {"id":"decision_default_city","category":"decision_views","messages":["2026年11月2日十点，从Information Technology到Signature Pk Condo，有哪些走法？"],"expect":{"kind":"routes","presentation":"decisions","min_witnesses":1,"origin":"16189","destination":"42171"}},
+  {"id":"decision_same_stop","category":"decision_views","messages":["2026年11月2日十点从16189到16189，需要坐公交吗？"],"expect":{"kind":"routes","presentation":"decisions","terminal":true,"transfers":0}},
+  {"id":"decision_stop_cards","category":"decision_views","messages":["2026年11月2日十点从 Hillford 到16159，我记不清完整站名。"],"expect":{"kind":"stop_candidates","max_stop_cards":3}},
+  {"id":"decision_missing_time","category":"decision_views","messages":["从16189到42171，日期时间还没确定，先问我时间。"],"expect":{"kind":"clarify","field":"departure_time"}}
+]

@@ -9,7 +9,6 @@ from dataclasses import asdict, replace
 from datetime import datetime, timedelta
 from pathlib import Path
 
-import numpy as np
 
 from .io import load_network, resolve_stop
 from .lta import collect_bus_arrival_series, collect_bus_arrivals, provider_from_environment

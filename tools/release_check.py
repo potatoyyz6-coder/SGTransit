@@ -62,7 +62,17 @@ def inspect_file(root, relative, secrets=()):
 
 def audit(root=ROOT):
     secrets = [value.encode() for name, value in os.environ.items()
-               if value and name in {"LTA_DATAMALL_API_KEY", "LTA_ACCOUNT_KEY", "GH_TOKEN", "GITHUB_TOKEN"}]
+               if value and name in {"LTA_DATAMALL_API_KEY", "LTA_ACCOUNT_KEY", "GH_TOKEN", "GITHUB_TOKEN",
+                                     "SGTRANSIT_COMPANION_PASSWORD", "SGTRANSIT_VAPID_PRIVATE_KEY", "DEEPSEEK_API_KEY"}]
+    if os.name == 'nt':
+        try:
+            import winreg
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, 'Environment') as key:
+                value, _ = winreg.QueryValueEx(key, 'DEEPSEEK_API_KEY')
+                if isinstance(value, str) and value:
+                    secrets.append(value.encode())
+        except OSError:
+            pass
     issues, manifest = [], []
     for relative in git_files(root):
         reasons, record = inspect_file(root, relative, secrets)

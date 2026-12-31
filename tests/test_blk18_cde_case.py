@@ -7,7 +7,7 @@ import urllib.request
 import pytest
 
 from experiments.blk18_cde_case import (
-    DESTINATION, LIMITED, ORIGIN, SEGMENTS, Settings, build_network, compare_local,
+    DESTINATION, LIMITED, ORIGIN, Settings, build_network, compare_local,
     prefix_state, run,
 )
 from sg_transit.adaptive import SharedSuffixPolicy

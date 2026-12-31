@@ -1,6 +1,5 @@
 """Check inline local Markdown links against the publishable file inventory."""
 import json
-from pathlib import Path
 import re
 from urllib.parse import unquote, urlsplit
 

@@ -1,0 +1,22 @@
+[
+ {"id":"normal_ids","category":"normal","messages":["明天十点从16189到42171，帮我规划公交。"],"expect":{"kind":"routes","origin":"16189","destination":"42171","departure":"2026-10-28T10:00","preference":"fastest"}},
+ {"id":"normal_names","category":"normal","messages":["2026年10月27日下午一点从Information Technology到Signature Pk Condo，有哪些公交路线？"],"expect":{"kind":"routes","origin":"16189","destination":"42171","departure":"2026-10-27T13:00"}},
+ {"id":"normal_school","category":"normal","messages":["今天上午十点从Blk 18（42161）到Coll of Design & Engrg（16159），怎么坐公交？"],"expect":{"kind":"routes","origin":"42161","destination":"16159","departure":"2026-10-27T10:00"}},
+ {"id":"normal_fewer_transfers","category":"normal","messages":["今天十点从42161到16159，我想少换乘。"],"expect":{"kind":"routes","origin":"42161","destination":"16159","preference":"few_transfers"}},
+ {"id":"normal_less_wait","category":"normal","messages":["今天十点从16189到42171，我怕热，希望少等车。"],"expect":{"kind":"routes","origin":"16189","destination":"42171","preference":"less_wait"}},
+ {"id":"normal_97","category":"normal","messages":["今天十点从41009到02089，只考虑你支持的97路网络，帮我查路线。"],"expect":{"kind":"routes","origin":"41009","destination":"02089"}},
+ {"id":"normal_access","category":"normal","messages":["今天十点出发，走10分钟到16189，上车去42171，然后再走5分钟。给我路线，把这两个我确认的步行时间计入。"],"expect":{"kind":"routes","origin":"16189","destination":"42171","access":10,"egress":5}},
+ {"id":"normal_same_stop","category":"normal","messages":["今天十点从16189到16189，需要怎么坐车？"],"expect":{"kind":"routes","origin":"16189","destination":"16189","transfers":0}},
+ {"id":"clarify_origin","category":"clarification","messages":["明天十点我要去Signature Pk Condo，帮我规划。"],"expect":{"kind":"clarify","field":"origin"}},
+ {"id":"clarify_destination","category":"clarification","messages":["明天十点从Information Technology出发，帮我规划公交。"],"expect":{"kind":"clarify","field":"destination"}},
+ {"id":"clarify_home","category":"clarification","messages":["我要回家。"],"expect":{"kind":"clarify","field":"origin"}},
+ {"id":"clarify_time","category":"clarification","messages":["从Information Technology到Signature Pk Condo，我还没告诉你出发日期时间，先问我。"],"expect":{"kind":"clarify","field":"departure_time"}},
+ {"id":"followup_alternatives","category":"followup","messages":["今天十点从16189到42171，帮我规划公交。","同一个出发时间和起终点，还有哪些备选？请看组合图。"],"expect":{"kind":"alternatives","reuse_plan":true}},
+ {"id":"followup_transfer_preference","category":"followup","messages":["今天十点从42161到16159，帮我规划公交。","保持这些站点和时间，改为少换乘优先。"],"expect":{"kind":"routes","origin":"42161","destination":"16159","preference":"few_transfers"}},
+ {"id":"followup_wait_preference","category":"followup","messages":["今天十点从16189到42171，帮我规划。","保持起终点和时间，改为少等车优先。"],"expect":{"kind":"routes","origin":"16189","destination":"42171","preference":"less_wait"}},
+ {"id":"followup_stay_onboard","category":"followup","messages":["今天十点从16189到42171，帮我规划公交。","请看这个计划的组合图，解释同车继续和换乘的区别，不要假定我已经上车。"],"expect":{"kind":"alternatives","reuse_plan":true}},
+ {"id":"outside_network","category":"limits","messages":["今天十点从01012到42171，只在home声明网络中查询，超出覆盖就告诉我。"],"expect":{"kind":"issue","error_code":"outside_network"}},
+ {"id":"live_not_supported","category":"limits","messages":["16189的下一辆151现在还有几分钟到？我要实时数据，不要模型估计。"],"expect":{"kind":"unsupported","reason":"live_eta"}},
+ {"id":"probability_not_calibrated","category":"limits","messages":["我从151换61的赶车成功率是多少？给我一个百分比。"],"expect":{"kind":"unsupported","reason":"probability"}},
+ {"id":"tool_failure","category":"limits","inject":"data_unavailable","messages":["今天十点从16189到42171，帮我查路线。"],"expect":{"kind":"issue","error_code":"data_unavailable"}}
+]
