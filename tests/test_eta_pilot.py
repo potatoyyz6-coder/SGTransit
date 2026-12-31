@@ -47,14 +47,30 @@ def test_pilot_budget(tmp_path):
     assert result["requests"] == 3
 
 
-def test_api_failure_stops_without_retry_or_secret_log(tmp_path):
+def test_repeated_failures_stop_without_retry_or_secret_log(tmp_path):
     def fail(*args):
         raise LTAApiError("test-secret must never be logged")
 
     result, records = run(tmp_path, fail)
     assert result["status"] == "api_error"
-    assert result["requests"] == 1
+    assert result["requests"] == 5  # five consecutive errors, no retries
     assert "test-secret" not in json.dumps(records)
+
+
+def test_single_failure_skips_stop_and_continues(tmp_path):
+    calls = []
+
+    def flaky(*args):
+        calls.append(1)
+        if len(calls) == 2:
+            raise LTAApiError("timeout")
+        return b'{"Services": []}'
+
+    result, records = run(tmp_path, flaky)
+    assert result["status"] == "deadline"
+    assert result["requests"] == 6 and result["successful_requests"] == 5
+    errors = [r for r in records if r.get("status") == "error"]
+    assert [r["bus_stop_code"] for r in errors] == ["12071"]
 
 
 def test_pilot_exclusive_output(tmp_path):

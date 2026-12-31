@@ -75,19 +75,24 @@ class StationPlanner:
         from experiments.station_networks import EXTRA_NETWORKS
         catalog, digest = local_catalog()
         networks = []
-        for key, spec in {**CASES, **EXTRA_NETWORKS}.items():
+        for key, spec in {**CASES, **EXTRA_NETWORKS, 'city':dict(label='全岛公交站 · 历史数据模型',origin='42189',destination='16159')}.items():
             bundle = self.bundle(key)
             first = next(iter(bundle[0].services.values()))
             networks.append(dict(id=key, label=spec['label'], stop_count=len(bundle[0].stops),
                 default_origin=spec.get('origin', first.stops[0]),
                 default_destination=spec.get('destination', first.stops[-1]),
-                network_sha256=bundle[3]['network_sha256'], coverage_gaps=bundle[3].get('coverage_gaps', [])))
+                network_sha256=bundle[3]['network_sha256'], coverage_gaps=bundle[3].get('coverage_gaps', []),
+                coverage_gap_count=bundle[3].get('coverage_gap_count',len(bundle[3].get('coverage_gaps',[]))),
+                omitted_coverage_gaps=bundle[3].get('omitted_coverage_gaps',0)))
         return dict(default_radius_m=400, max_radius_m=2000, max_per_end=3, max_pairs=self.MAX_PAIRS,
                     max_candidates=self.MAX_CANDIDATES, max_expansions=self.MAX_EXPANSIONS,
                     catalog_count=len(catalog.stops), catalog_sha256=digest,
                     now_sgt=self.owner.now().astimezone(SGT).isoformat(), offline_only=True, networks=networks)
 
     def bundle(self, name):
+        if name == 'city':
+            from experiments.city_planner import city_bundle
+            return city_bundle()
         from experiments.local_planner import CASES, network_data
         from experiments.station_networks import EXTRA_NETWORKS, imported_bundle
         if not isinstance(name, str) or name not in {*CASES, *EXTRA_NETWORKS}:
@@ -97,10 +102,10 @@ class StationPlanner:
     def stop_record(self, stop, network):
         services = [s for s in network.services.values() if stop.id in s.stops]
         return dict(id=stop.id, name=stop.name, longitude=stop.longitude, latitude=stop.latitude,
-                    covered=stop.id in network.stops,
-                    coverage='declared_fragments_only' if stop.id in network.stops else 'outside_network',
+                    covered=stop.id in getattr(network,'covered',network.stops),
+                    coverage=('historical_all_source_events' if hasattr(network,'covered') else 'declared_fragments_only') if stop.id in getattr(network,'covered',network.stops) else 'outside_network',
                     services=[dict(id=s.id, to=network.stops[s.stops[-1]].name,
-                                   can_board=stop.id != s.stops[-1], can_alight=stop.id != s.stops[0])
+                                   can_board=stop.id in s.stops[:-1], can_alight=stop.id in s.stops[1:])
                               for s in services])
 
     def stops(self, body):
@@ -110,7 +115,7 @@ class StationPlanner:
             self.fail('Stop search must contain at most 100 characters.')
         catalog, digest = local_catalog()
         records, count = catalog.search(query, limit=len(catalog.stops))
-        records.sort(key=lambda s: (s.id.casefold() != query.strip().casefold(), s.id not in network.stops,
+        records.sort(key=lambda s: (s.id.casefold() != query.strip().casefold(), s.name.casefold() != query.strip().casefold(), s.id not in network.stops,
                                     s.name.casefold(), s.id))
         records = records[:25]
         return dict(stops=[self.stop_record(s, network) for s in records], total=count,
@@ -201,6 +206,9 @@ class StationPlanner:
         return routes, {**stats, 'cache_hit': False}
 
     def plan(self, body):
+        if body.get('network') == 'city':
+            from experiments.city_planner import plan_city
+            return plan_city(self,body)
         if body.get('mode', 'model') != 'model' or body.get('consent') is True:
             self.fail('Custom station comparisons are offline only.', 'offline_only')
         name = body.get('network', 'school')

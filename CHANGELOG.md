@@ -4,6 +4,36 @@
 
 Source development changes, not a new versioned GitHub release:
 
+- Separate algorithm and Agent edit ownership within one repository and environment.
+  Backend owns versioned `sg_transit.api` v1 tool schemas, CSV access and route evidence;
+  chat/PWA/provider files and their tests moved under `apps/SGTransit-Agent`. Packaging is now
+  `0.2.0.dev0` (unpublished), including declared historical resources, not private captures.
+  [Ownership and migration](docs/PROJECT_SPLIT.md). Transit decision RL is scoped to
+  the backend but has not been trained or implemented by this change.
+- Key-free city station CLI (`python -m experiments.city_demo`) and a ten-input
+  offline showcase: full-candidate evidence checks, prefix-compatible alternatives,
+  continuation versus transfer accounting, and explicit bounded/no-candidate results.
+  [Usage and example](docs/CITY_SHOWCASE.md); not live navigation or calibrated timing.
+- Separate full-island preprocessing benchmark: unchanged candidates, roughly 4%
+  lower measured search time with structural indexes and compact states in that
+  workload, with higher retained index memory. Production search is unchanged.
+  [Benchmark](results/city_presearch/report.md).
+- All-source offline station planning (`city`): ordered stop events including loops,
+  blocked missing-sequence links, bounded boarding-round candidate search and original
+  route combinations. Chat defaults to city coverage; primary route text uses public
+  service numbers. No new API collection or address/walking integration.
+  Scope and local measurements: [city station planning](docs/CITY_STATION_PLANNING.md).
+- Bounded DeepSeek natural-language planning host and loopback chat UI: stop lookup,
+  offline route preferences, contextual alternatives, evidence-rendered answers,
+  explicit provider consent and request budgets. No LTA calls or journey actions.
+  Application files now have their own directory; see [migration](docs/PROJECT_SPLIT.md).
+- Model-independent agent instructions, seven executable offline read-only tools,
+  data-access documentation and three repository-local skills. Model-host action
+  authorization remains a design, not a registered tool or deployed agent service.
+- Separate personal companion experiment: manual boarding/alighting, in-memory
+  two-hour sessions, bounded opt-in ETA checks while waiting, model-based reminders,
+  and optional PWA/Web Push. Private LAN access requires TLS and a password;
+  no GPS, passenger-vehicle matching, public deployment or verified iPhone delivery.
 - Provenance-preserving route combination view with prefix selection, shared
   physical corridors, path-dependent continuation, paging and original detail links.
 - Read-only loopback `/api/route-combinations` using existing request and expiry guards.

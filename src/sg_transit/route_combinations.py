@@ -36,21 +36,25 @@ class CombinationIndex:
         for identifier, route in entries:
             if identifier in self.paths:
                 raise ValueError('Duplicate route ID')
-            validate_route(route, network)
+            if hasattr(network, 'route_arcs'):
+                event_path = network.route_arcs(route)
+            else:
+                validate_route(route, network)
+                event_path = []
+                for leg in route.legs:
+                    service = network.services[leg.service_id]
+                    a, b = service.stops.index(leg.board_stop), service.stops.index(leg.alight_stop)
+                    event_path.extend((service.id,start,end) for start,end in zip(service.stops[a:b],service.stops[a+1:b+1]))
             key = (route.origin, route.destination)
             if key not in self.roots:
                 self.roots[key] = self._node(None, None, 0)
             cursor, path = self.roots[key], []
-            for leg in route.legs:
-                service = network.services[leg.service_id]
-                a, b = service.stops.index(leg.board_stop), service.stops.index(leg.alight_stop)
-                for start, end in zip(service.stops[a:b], service.stops[a+1:b+1]):
-                    arc = (service.id, start, end)
-                    path.append(arc)
-                    children = self.nodes[cursor].children
-                    if arc not in children:
-                        children[arc] = self._node(cursor, arc, len(path))
-                    cursor = children[arc]
+            for arc in event_path:
+                path.append(arc)
+                children = self.nodes[cursor].children
+                if arc not in children:
+                    children[arc] = self._node(cursor, arc, len(path))
+                cursor = children[arc]
             self.paths[identifier] = tuple(path)
             self.nodes[cursor].terminal.append(identifier)
         for root in self.roots.values():

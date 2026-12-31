@@ -274,6 +274,8 @@ class LocalPlanner:
         return state
 
     def public_row(self, row, network):
+        if '_city_public' in row:
+            return dict(row['_city_public'])
         result = {k: row[k] for k in ('id', 'services', 'estimated_total_minutes', 'ride_minutes', 'wait_minutes',
             'buffer_minutes', 'delay_minutes', 'transfers', 'estimated_arrival_at', 'snapshot_boardings', 'modeled_boardings')}
         result['legs'] = [{**l, 'board_name': network.stops[l['board_stop']].name,
@@ -329,6 +331,8 @@ class LocalPlanner:
 
     def onward(self, body):
         state = self.state(body.get('plan_id'))
+        if state.get('query_type') == 'city_stations':
+            raise UserError('全岛事件路网目前支持规划、详情和组合备选；途中位置推演尚未接入。', code='city_onward_not_supported')
         route_id, point = body.get('route_id'), body.get('point')
         if not isinstance(point, int) or isinstance(point, bool) or not isinstance(body.get('onboard'), bool):
             raise UserError('请选择当前位置与乘车状态。')

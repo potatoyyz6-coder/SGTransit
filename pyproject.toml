@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sg-transit-reliability"
-version = "0.1.0"
+version = "0.2.0.dev0"
 description = "Reliability-aware routing experiments for low-frequency transit networks."
 readme = "README.md"
 license = {file = "LICENSE"}
@@ -13,10 +13,27 @@ dependencies = ["networkx>=3.2,<4", "numpy>=1.26,<3", "matplotlib>=3.8,<4"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]
+companion = ["pywebpush>=2,<3"]
 
 [tool.pytest.ini_options]
-pythonpath = ["src", "."]
-testpaths = ["tests"]
+pythonpath = ["src", ".", "apps/SGTransit-Agent"]
+testpaths = ["tests", "apps/SGTransit-Agent/tests"]
 
-[tool.setuptools.packages.find]
-where = ["src"]
+[tool.setuptools]
+packages = ["sg_transit", "experiments", "data", "data.real", "agent", "transit_companion"]
+include-package-data = false
+license-files = ["LICENSE", "NOTICE.md"]
+
+[tool.setuptools.package-dir]
+sg_transit = "src/sg_transit"
+experiments = "experiments"
+data = "data"
+"data.real" = "data/real"
+agent = "apps/SGTransit-Agent/agent"
+transit_companion = "apps/SGTransit-Agent/transit_companion"
+
+[tool.setuptools.package-data]
+"data.real" = ["sources.json", "raw/BusStops.csv", "raw/BusRoutes.csv", "network*.json", "derived/*.json"]
+experiments = ["web/*.html", "web/*.js", "web/*.css", "web/*.svg", "web/vendor/*"]
+agent = ["*.md", "eval_cases.json", "skills/*/*.md", "web_assets/*"]
+transit_companion = ["web_assets/*"]

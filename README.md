@@ -3,12 +3,25 @@
 **TL;DR：一个公交路线研究原型，不只列出路线，还展示共同路段、备选服务，以及继续坐和换车的区别。**
 
 本地离线可用，支持声明路网内的自选公交站与附近候选站。
-重点是路线解释和可复现实验，不是全岛导航，也不以战胜 Google Maps / Citymapper 为验收条件。
+新增[全岛历史公交站搜索](docs/CITY_STATION_PLANNING.md)：5,205 站、795 个线路方向，
+保留重复停站并阻断来源缺号连接。重点是路线解释和可复现实验，不提供地址到地址的实时全岛导航，
+也不以战胜 Google Maps / Citymapper 为验收条件。
 
 - **2 个原始案例**，另有 97 路双向导入路网用于自选站点验证。
 - **7,212 条拓扑候选**：Blk 18 → CDE 指定局部网络与约束下的结果，不代表每次查询数量。
 - **10,000 次模拟 / 策略**：合成实验采用独立选优、评估种子；不是实地乘车次数。
 - 组合图只整理原始候选，不增加可执行路线，不改变路线时间或换乘数。
+
+**先看一个完整例子：**[全岛公交站规划五分钟展示](docs/CITY_SHOWCASE.md)，
+包含 Pei Hwa 站“继续坐 61 / 下车换车”的原路线依据，以及跨区域、深夜、同站案例。
+新增无密钥命令行入口（安装后在仓库根目录运行）：
+
+```powershell
+python -m experiments.city_demo --origin 16189 --destination 42171 --departure 2026-10-31T10:00:00+08:00
+```
+
+打开生成的 `results/city_demo/report.md` 查看换乘站和时间分项；可替换两端公交站号。
+这里的时间是固定历史模型参考，不含未知步行接驳，也不请求实时班次。
 
 ## 快速开始
 
@@ -33,6 +46,14 @@ macOS / Linux 使用 `.venv/bin/python` 对应路径。
 参考 2026-10-23 10:00，可查看固定离线示例。日期不是实时班次查询。
 
 ## 共同路段与备选
+
+算法与对话应用已按目录分工，见[两个聊天的交接与调用边界](docs/PROJECT_SPLIT.md)。
+本仓库维护路网、搜索、估时、模拟、未来公交决策强化学习及 `sg_transit.api` v1 工具接口。
+聊天、DeepSeek、提示词/skills、PWA 和通知原型在 `apps/SGTransit-Agent`，
+与算法共享一个 Git 仓库、安装环境和完整测试，可以一起演进。
+安装后仍可在根目录运行 `python -m agent.web`；个人行程原型改为 `python -m transit_companion.web`。
+后端可以单独运行 `python -m sg_transit.gateway --catalog`，不需要 Agent 或模型密钥。
+当前 `0.2.0.dev0` 是本地开发版本，不是新的 GitHub Release 或 PyPI 发布。
 
 ![项目自身的离线组合视图](docs/images/route-combinations.png)
 

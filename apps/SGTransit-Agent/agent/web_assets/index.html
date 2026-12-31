@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SGTransit · 问路</title><link rel="stylesheet" href="/chat.css"><script src="/chat.js" defer></script></head>
+<body><header><strong>SGTransit <span>问路实验</span></strong><span id="model">连接中</span></header><main>
+<section class="intro"><p class="eyebrow">FROM WORDS TO ROUTES</p><h1>说出要去的站，<br>一起看清怎么走。</h1><p>用自然语言找站、规划与比较备选。路线依据来自本地算法。</p></section>
+<div class="examples"><button data-example="明天上午十点，从 Information Technology 到 Signature Pk Condo，尽量少换乘。">少换乘去 Signature Pk ↗</button><button data-example="明天十点从 The Hillford 公交站到 Coll of Design & Engrg 公交站，有哪些走法？">从 The Hillford 去 CDE ↗</button><button data-example="查一下151的2方向经过哪些站，先看前10个。">先查 151 的站序 ↗</button></div>
+<p class="scope">支持本地历史公交站搜索；记不清站名可以点击候选选择。默认展示共同路段和可展开的公交分支，时间为模型参考，不查询实时 ETA，不启动行程。</p>
+<section id="conversation" aria-live="polite" aria-label="对话"></section>
+<p id="status" role="status"></p><p id="error" role="alert" hidden></p>
+<form id="form"><label for="message">出行需求或追问</label><textarea id="message" rows="3" maxlength="1500" placeholder="例如：明天十点从16189到42171，少等车。" required></textarea>
+<label class="consent"><input type="checkbox" id="consent"><span>同意将这段对话和公开公交工具结果发送给 DeepSeek。只输入公交站信息，不输入密钥或私人地址；按你的 API 账户计费。</span></label>
+<div class="actions"><button type="button" id="reset">清空对话</button><button type="submit" id="send">发送需求 ↗</button></div></form>
+<footer>对话仅保存在当前后端进程内，最多 12 轮、3 小时；清空后不可恢复。每轮最多 8 次模型请求，页面刷新不会清空后端会话。关闭后端会结束会话。<p>This project is an independent research project and is not affiliated with, endorsed by, or sponsored by the Land Transport Authority of Singapore, Google, or Citymapper.</p></footer>
+</main></body></html>
